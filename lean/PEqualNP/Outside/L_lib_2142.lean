@@ -6,7 +6,7 @@ import Mathlib.Data.Fintype.Sigma
 import Mathlib.Tactic.Ring
 import PEqualNP.Defs
 
-namespace PEqualNP.Outside.L_lib_2142_proof
+namespace PEqualNP.Outside.L_lib_2142_aux
 
 open Classical
 
@@ -258,8 +258,8 @@ private lemma subcubic_deg3_eq {k n : Nat} {G : SimpleGraph (Fin n)} {a : Fin k 
           (∑ v : Fin n, if degree G v = 3 then 3 else 0) := by
           simp only [Finset.sum_add_distrib]
       _ = S1.card + 2 * S2.card + 3 * S3.card := by
-          simp only [Finset.sum_ite, Finset.sum_const, smul_eq_mul, mul_zero,
-            add_zero, mul_one, mul_comm _ 2, mul_comm _ 3, S1, S2, S3]
+          simp only [Finset.sum_ite, Finset.sum_const, smul_eq_mul, mul_zero, add_zero,
+            mul_one, mul_comm _ 2, mul_comm _ 3, S1, S2, S3]
   have hhs := handshaking G
   have hed := connected_edges_ge (by omega) hconn
   change S3.card + 2 = k + 2 * ((edges G).card + 1 - n)
@@ -426,7 +426,7 @@ private lemma ok_nbwalk_bound {n : Nat} {G : SimpleGraph (Fin n)}
       x u v = q →
       ∀ (prev last : Fin n) (t : List (Fin n)), (u :: v :: rest).reverse = last :: prev :: t →
       x last prev ≤ wWeight b (u :: v :: rest) := by
-  -- Prove stronger inductive invariant on any prefix: if x v u ≤ acc, then x last prev ≤ acc + wWeight b (v :: rest)
+  -- Prove stronger inductive invariant on any initial segment: if x v u ≤ acc, then x last prev ≤ acc + wWeight b (v :: rest)
   have aux : ∀ (rest : List (Fin n)) (u v : Fin n) (acc : Nat),
       IsAdjChain G (u :: v :: rest) → NoBacktrack (u :: v :: rest) →
       x v u ≤ acc →
@@ -1943,8 +1943,7 @@ private lemma upper_bound_construction {k : Nat} (H : SimpleGraph (Fin k)) (q : 
         dsimp only [D, Nbr, degree]; congr 1; ext j; simp
       rw [hcongr]
       exact handshaking Hplus
-    rw [h1, Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, smul_eq_mul, mul_one, h2,
-      add_comm]
+    rw [h1, Finset.sum_add_distrib, Finset.sum_const, Finset.card_fin, smul_eq_mul, mul_one, h2, add_comm]
   have hdeg_J : ∀ u : V, degree J (eV u) = (Finset.univ.filter (fun v : V => JV.Adj u v)).card := by
     intro u
     apply Finset.card_bij (fun w _ => eV.symm w)
@@ -2446,7 +2445,7 @@ private abbrev compSet {k : Nat} (H : SimpleGraph (Fin k)) : Finset (Finset (Fin
 
 end
 
-end PEqualNP.Outside.L_lib_2142_proof
+end PEqualNP.Outside.L_lib_2142_aux
 
 theorem PEqualNP.Outside.L_lib_2142 : (letI : ∀ P : Prop, Decidable P := Classical.propDecidable
 ∀ (k : Nat),
@@ -2483,22 +2482,22 @@ theorem PEqualNP.Outside.L_lib_2142 : (letI : ∀ P : Prop, Decidable P := Class
       ∀ S, accepts J d c q S ↔ independent H S) := by
   intro k edges degree valid ok independent accepts H q hk hq htri comp r t
   have hedges_eq : ∀ {n : Nat} (G : SimpleGraph (Fin n)),
-      edges G = PEqualNP.Outside.L_lib_2142_proof.edges G := fun G => by
-    ext e; simp [edges, PEqualNP.Outside.L_lib_2142_proof.edges]
+      edges G = PEqualNP.Outside.L_lib_2142_aux.edges G := fun G => by
+    ext e; simp [edges, PEqualNP.Outside.L_lib_2142_aux.edges]
   have hdeg_eq : ∀ {n : Nat} (G : SimpleGraph (Fin n)) (u : Fin n),
-      degree G u = PEqualNP.Outside.L_lib_2142_proof.degree G u := fun G u => rfl
+      degree G u = PEqualNP.Outside.L_lib_2142_aux.degree G u := fun G u => rfl
   have hvalid_iff : ∀ {n : Nat} (G : SimpleGraph (Fin n)) (a : Fin k → Fin n),
-      valid G a ↔ PEqualNP.Outside.L_lib_2142_proof.valid G a := fun G a => by
-    dsimp only [valid, PEqualNP.Outside.L_lib_2142_proof.valid]
+      valid G a ↔ PEqualNP.Outside.L_lib_2142_aux.valid G a := fun G a => by
+    dsimp only [valid, PEqualNP.Outside.L_lib_2142_aux.valid]
     simp only [hdeg_eq]
   have hacc_iff : ∀ {n : Nat} (G : SimpleGraph (Fin n)) (a : Fin k → Fin n)
       (b : Fin n × Fin n → Nat) (q' : Nat) (S : Finset (Fin k)),
-      accepts G a b q' S ↔ PEqualNP.Outside.L_lib_2142_proof.accepts G a b q' S := fun G a b q' S => by
-    dsimp only [accepts, ok, PEqualNP.Outside.L_lib_2142_proof.accepts, PEqualNP.Outside.L_lib_2142_proof.ok]
+      accepts G a b q' S ↔ PEqualNP.Outside.L_lib_2142_aux.accepts G a b q' S := fun G a b q' S => by
+    dsimp only [accepts, ok, PEqualNP.Outside.L_lib_2142_aux.accepts, PEqualNP.Outside.L_lib_2142_aux.ok]
     constructor <;> rintro ⟨x, h1, h2, h3⟩ <;> exact ⟨x, h1, h2, fun i j hij => by
       have hi := h3 i j hij; by_cases hS : i ∈ S <;> simp [hS] at hi ⊢ <;> exact hi⟩
-  have hr_eq : r = (PEqualNP.Outside.L_lib_2142_proof.edges H).card +
-      (PEqualNP.Outside.L_lib_2142_proof.compSet H).card - k := by
+  have hr_eq : r = (PEqualNP.Outside.L_lib_2142_aux.edges H).card +
+      (PEqualNP.Outside.L_lib_2142_aux.compSet H).card - k := by
     dsimp only [r]
     rw [hedges_eq H]
     congr 1; congr 1
@@ -2506,11 +2505,11 @@ theorem PEqualNP.Outside.L_lib_2142 : (letI : ∀ P : Prop, Decidable P := Class
     · intro A hA
       simp only [Finset.mem_image, Finset.mem_univ, true_and] at hA
       rcases hA with ⟨i, rfl⟩
-      simp only [PEqualNP.Outside.L_lib_2142_proof.compSet, Finset.mem_image, Finset.mem_univ, true_and]
+      simp only [PEqualNP.Outside.L_lib_2142_aux.compSet, Finset.mem_image, Finset.mem_univ, true_and]
       exact ⟨i, by ext x; simp [comp]⟩
     · intro _ _ _ _ h; exact h
     · intro B hB
-      simp only [PEqualNP.Outside.L_lib_2142_proof.compSet, Finset.mem_image, Finset.mem_univ, true_and] at hB
+      simp only [PEqualNP.Outside.L_lib_2142_aux.compSet, Finset.mem_image, Finset.mem_univ, true_and] at hB
       rcases hB with ⟨i, rfl⟩
       refine ⟨comp i, ?_, by ext x; simp [comp]⟩
       simp only [Finset.mem_image, Finset.mem_univ, true_and]
@@ -2519,29 +2518,29 @@ theorem PEqualNP.Outside.L_lib_2142 : (letI : ∀ P : Prop, Decidable P := Class
   · intro n G ports b hval hequiv
     have hval' := (hvalid_iff G ports).mp hval
     have hequiv' : ∀ S : Finset (Fin k), S.card ≤ 2 →
-        (PEqualNP.Outside.L_lib_2142_proof.accepts G ports b q S ↔
-          PEqualNP.Outside.L_lib_2142_proof.independent H S) := fun S hS =>
+        (PEqualNP.Outside.L_lib_2142_aux.accepts G ports b q S ↔
+          PEqualNP.Outside.L_lib_2142_aux.independent H S) := fun S hS =>
       (hacc_iff G ports b q S).symm.trans (hequiv S hS)
-    have hr := PEqualNP.Outside.L_lib_2142_proof.lower_bound_cycle_rank hk hq htri hval' hequiv'
+    have hr := PEqualNP.Outside.L_lib_2142_aux.lower_bound_cycle_rank hk hq htri hval' hequiv'
     have hr' : r ≤ (edges G).card + 1 - n := by
       rw [hr_eq, hedges_eq G]; exact hr
     refine ⟨hr', ?_⟩
     intro hsub
-    have hsub' : ∀ v, PEqualNP.Outside.L_lib_2142_proof.degree G v ≤ 3 := fun v => by
+    have hsub' : ∀ v, PEqualNP.Outside.L_lib_2142_aux.degree G v ≤ 3 := fun v => by
       rw [← hdeg_eq]; exact hsub v
-    have hdeg3 := PEqualNP.Outside.L_lib_2142_proof.subcubic_deg3_eq hval' hsub'
+    have hdeg3 := PEqualNP.Outside.L_lib_2142_aux.subcubic_deg3_eq hval' hsub'
     rw [← hedges_eq G] at hdeg3
     calc t = k + 2 * r - 2 := rfl
       _ ≤ k + 2 * ((edges G).card + 1 - n) - 2 := by omega
-      _ = (Finset.univ.filter (fun v => PEqualNP.Outside.L_lib_2142_proof.degree G v = 3)).card := by omega
+      _ = (Finset.univ.filter (fun v => PEqualNP.Outside.L_lib_2142_aux.degree G v = 3)).card := by omega
       _ = _ := by congr 1; ext v; simp [hdeg_eq]
   · obtain ⟨m, J, d, c, h1, h2, h3, h4, h5, h6⟩ :=
-      PEqualNP.Outside.L_lib_2142_proof.upper_bound_construction H q hk hq
+      PEqualNP.Outside.L_lib_2142_aux.upper_bound_construction H q hk hq
     refine ⟨m, J, d, c, (hvalid_iff J d).mpr h1, ?_, ?_, ?_, ?_, ?_⟩
     · intro v; rw [hdeg_eq]; exact h2 v
     · intro e he; rw [hedges_eq] at he; exact h3 e he
     · rw [hedges_eq J, hr_eq]; exact h4
-    · calc _ = (Finset.univ.filter (fun v => PEqualNP.Outside.L_lib_2142_proof.degree J v = 3)).card := by
+    · calc _ = (Finset.univ.filter (fun v => PEqualNP.Outside.L_lib_2142_aux.degree J v = 3)).card := by
               congr 1; ext v; simp [hdeg_eq]
         _ = t := by dsimp only [t]; rw [hr_eq]; exact h5
     · intro S; exact (hacc_iff J d c q S).trans (h6 S)
