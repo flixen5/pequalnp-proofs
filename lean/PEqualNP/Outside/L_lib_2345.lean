@@ -1511,7 +1511,7 @@ theorem main_proof (n k : ℕ) (G : SimpleGraph (Fin n)) [DecidableRel G.Adj]
 
 end PEqualNP.Outside.L_lib_2345_aux
 
-namespace PEqualNP.Outside.L_lib_2345_main
+namespace PEqualNP.Outside.L_lib_2345.Main
 
 open PEqualNP.Outside.L_lib_2345_aux
 
@@ -2088,7 +2088,7 @@ theorem main_2345 (n k : ℕ) (hk : 0 < k) (hkn : k ≤ n) :
     rw [heval_iff, ← hmain]
     rfl
 
-end PEqualNP.Outside.L_lib_2345_main
+end PEqualNP.Outside.L_lib_2345.Main
 
 
 theorem PEqualNP.Outside.L_lib_2345 : (∀ n k : ℕ, 0 < k → k ≤ n →
@@ -2111,4 +2111,4 @@ theorem PEqualNP.Outside.L_lib_2345 : (∀ n k : ℕ, 0 < k → k ≤ n →
                 if e.1 = v then (if e.2 then (1 : ℤ) else -1) else 0)).sum
               Fin.ofNat 3 (((((f v).val : ℤ) + 2*a) % 3).toNat)
             (∀ v, base v (c v) = true) ∧ ∀ v z, G.Adj v z → c v ≠ c z) :=
-  PEqualNP.Outside.L_lib_2345_main.main_2345
+  PEqualNP.Outside.L_lib_2345.Main.main_2345
